@@ -51,7 +51,7 @@ async fn tts_play(ctx: bot::Context<'_>, text: String) -> Result<(), bot::Error>
         .get(guild_id)
         .expect("asserted by check_same_channel");
 
-    let raw_text = format!("{} dice: {}", ctx.author().display_name(), &text);
+    let raw_text = format!("{} dice: {}", ctx.author().display_name(), text);
 
     TtsState::send_tts(guild_id, http, &handler_lock, ctx.author().id, &raw_text).await?;
 

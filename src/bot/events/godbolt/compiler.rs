@@ -182,12 +182,12 @@ impl GodBoltCompilerOutput {
         let mut actual_output = self.output().to_string();
         let mut warnings = Vec::new();
 
-        if let CompilationType::Assembly = self.run_type() {
-            if actual_output.trim().is_empty() {
-                warnings.push(
+        if let CompilationType::Assembly = self.run_type()
+            && actual_output.trim().is_empty()
+        {
+            warnings.push(
                     "**Warning:** Mangled sections are filtered by heuristics, consider unmangling relevant sections."
                 );
-            }
         }
 
         // treshold for warnings.

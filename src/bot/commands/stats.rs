@@ -29,13 +29,12 @@ pub async fn send_stats(ctx: Context<'_>) -> Result<(), Error> {
     // ─────────────────────────────
     let mut all_messages: Vec<Message> = Vec::new();
     for channel in channels.values() {
-        if channel.kind == ChannelType::Text {
-            if let Ok(msgs) = channel
+        if channel.kind == ChannelType::Text
+            && let Ok(msgs) = channel
                 .messages(&ctx.http(), GetMessages::new().limit(100))
                 .await
-            {
-                all_messages.extend(msgs);
-            }
+        {
+            all_messages.extend(msgs);
         }
     }
     // Ordenar de más nuevo a más viejo y quedarnos con los 100 primeros

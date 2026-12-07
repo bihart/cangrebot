@@ -154,46 +154,45 @@ fn trim_message(lang: &str, content: String) -> String {
 }
 
 async fn read_message(link: String) -> Option<String> {
-    if let Ok(result) = get(&link).await {
-        if result.status() == 200 {
-            if let Ok(text) = result.text().await {
-                let parsed = parse_url(&link)?;
+    if let Ok(result) = get(&link).await
+        && result.status() == 200
+        && let Ok(text) = result.text().await
+    {
+        let parsed = parse_url(&link)?;
 
-                let subtext: Vec<&str> = text.split('\n').collect();
+        let subtext: Vec<&str> = text.split('\n').collect();
 
-                return match parsed {
-                    RangeOrIndex::Language(language) => Some(format!(
-                        "Mostrando <{link}>\n```{}\n{}\n```",
+        return match parsed {
+            RangeOrIndex::Language(language) => Some(format!(
+                "Mostrando <{link}>\n```{}\n{}\n```",
+                language.clone(),
+                trim_message(&language, text)
+            )),
+            RangeOrIndex::Index(language, index) => {
+                if index < subtext.len() {
+                    Some(format!(
+                        "Mostrando linea {} de <{link}>\n```{}\n{}\n```",
+                        index + 1,
                         language.clone(),
-                        trim_message(&language, text)
-                    )),
-                    RangeOrIndex::Index(language, index) => {
-                        if index < subtext.len() {
-                            Some(format!(
-                                "Mostrando linea {} de <{link}>\n```{}\n{}\n```",
-                                index + 1,
-                                language.clone(),
-                                trim_message(&language, subtext[index].to_string())
-                            ))
-                        } else {
-                            None
-                        }
-                    }
-                    RangeOrIndex::Range(language, start, end) => {
-                        if start < subtext.len() && end <= subtext.len() {
-                            Some(format!(
-                                "Mostrando desde la linea {} hasta la linea {end} de <{link}>\n```{}\n{}\n```",
-                                start + 1,
-                                language.clone(),
-                                trim_message(&language, subtext[start..end].join("\n"))
-                            ))
-                        } else {
-                            None
-                        }
-                    }
-                };
+                        trim_message(&language, subtext[index].to_string())
+                    ))
+                } else {
+                    None
+                }
             }
-        }
+            RangeOrIndex::Range(language, start, end) => {
+                if start < subtext.len() && end <= subtext.len() {
+                    Some(format!(
+                        "Mostrando desde la linea {} hasta la linea {end} de <{link}>\n```{}\n{}\n```",
+                        start + 1,
+                        language.clone(),
+                        trim_message(&language, subtext[start..end].join("\n"))
+                    ))
+                } else {
+                    None
+                }
+            }
+        };
     }
     None
 }

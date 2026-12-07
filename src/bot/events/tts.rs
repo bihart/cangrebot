@@ -69,7 +69,7 @@ pub async fn message(ctx: &Context, msg: &Message, data: &bot::Data) -> Result<b
     let raw_text = if is_unique_speaker || is_consecutive_speaker {
         &msg.content
     } else {
-        &format!("{} dice: {}", msg.author.display_name(), &msg.content)
+        &format!("{} dice: {}", msg.author.display_name(), msg.content)
     };
 
     data.tts.set_last_user(msg.author.id).await;

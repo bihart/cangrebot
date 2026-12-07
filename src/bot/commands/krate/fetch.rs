@@ -62,10 +62,10 @@ pub async fn fetch_crate(client: &Client, crate_name: String) -> reqwest::Result
         .text()
         .await?;
 
-    if let Ok(err) = serde_json::from_str::<CratesError>(&res) {
-        if let Some(CratesErrorDetail { detail }) = err.errors.first() {
-            return Ok(detail.to_string());
-        }
+    if let Ok(err) = serde_json::from_str::<CratesError>(&res)
+        && let Some(CratesErrorDetail { detail }) = err.errors.first()
+    {
+        return Ok(detail.to_string());
     }
 
     let Ok(CratesIO {
@@ -156,10 +156,10 @@ pub async fn search_crate(
         .text()
         .await?;
 
-    if let Ok(err) = serde_json::from_str::<CratesError>(&res) {
-        if let Some(CratesErrorDetail { detail }) = err.errors.first() {
-            return Ok(Err(detail.to_string()));
-        }
+    if let Ok(err) = serde_json::from_str::<CratesError>(&res)
+        && let Some(CratesErrorDetail { detail }) = err.errors.first()
+    {
+        return Ok(Err(detail.to_string()));
     }
 
     let Ok(CargoSearch { crates }) = serde_json::from_str::<CargoSearch>(&res)
